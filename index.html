@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aster Hub 決算処理</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="site-shell">
+    <section class="visual-pane" aria-label="サービス概要">
+      <nav class="topbar">
+        <div class="brand">
+          <span class="brand-mark">A</span>
+          <span>Aster Hub</span>
+        </div>
+        <span class="status-pill">Closing beta</span>
+      </nav>
+
+      <div class="visual-content">
+        <p class="eyebrow">Accounting workspace</p>
+        <h1>決算処理をまとめて確認する業務画面。</h1>
+        <p>ログイン後、月次決算、仕訳集計、既知の不具合、承認状況を確認できます。</p>
+      </div>
+
+      <div class="metrics" aria-label="利用状況">
+        <article>
+          <span>Open defects</span>
+          <strong>0</strong>
+        </article>
+        <article>
+          <span>Closing tasks</span>
+          <strong>18</strong>
+        </article>
+        <article>
+          <span>Risk level</span>
+          <strong>Low</strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="auth-pane" data-view="login" aria-labelledby="login-title">
+      <div class="mobile-brand">
+        <span class="brand-mark">A</span>
+        <span>Aster Hub</span>
+      </div>
+
+      <div class="auth-heading">
+        <p class="eyebrow">Welcome back</p>
+        <h2 id="login-title">ログイン</h2>
+        <p>登録済みのアカウントで決算処理システムへアクセスします。</p>
+      </div>
+
+      <div class="demo-box">
+        <span>Demo</span>
+        <code>admin@example.com</code>
+        <code>password123</code>
+      </div>
+
+      <form id="login-form" class="auth-form" action="#" novalidate>
+        <label for="email">メールアドレス</label>
+        <input id="email" name="email" type="email" placeholder="admin@example.com" autocomplete="email" required>
+
+        <div class="field-row">
+          <label for="password">パスワード</label>
+          <a href="#" id="forgot-link">パスワードをお忘れですか？</a>
+        </div>
+        <input id="password" name="password" type="password" placeholder="8文字以上" autocomplete="current-password" required minlength="8">
+
+        <label class="check-row">
+          <input type="checkbox" name="remember">
+          <span>ログイン状態を保持する</span>
+        </label>
+
+        <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+        <button type="submit">ログインする</button>
+      </form>
+
+      <p class="auth-note">アカウントをお持ちでない方は <a href="#" id="signup-link">新規登録</a></p>
+    </section>
+
+    <section class="auth-pane" data-view="signup" aria-labelledby="signup-title" hidden>
+      <div class="mobile-brand">
+        <span class="brand-mark">A</span>
+        <span>Aster Hub</span>
+      </div>
+
+      <div class="auth-heading">
+        <p class="eyebrow">Create account</p>
+        <h2 id="signup-title">新規登録</h2>
+        <p>名前、メールアドレス、パスワードを登録して利用を開始します。</p>
+      </div>
+
+      <form id="signup-form" class="auth-form" action="#" novalidate>
+        <label for="signup-name">氏名</label>
+        <input id="signup-name" name="name" type="text" placeholder="山田 太郎" autocomplete="name" required minlength="2">
+
+        <label for="signup-email">メールアドレス</label>
+        <input id="signup-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+
+        <label for="signup-password">パスワード</label>
+        <input id="signup-password" name="password" type="password" placeholder="英数字を含む8文字以上" autocomplete="new-password" required minlength="8">
+
+        <label for="signup-password-confirm">パスワード確認</label>
+        <input id="signup-password-confirm" name="passwordConfirm" type="password" placeholder="もう一度入力" autocomplete="new-password" required minlength="8">
+
+        <label class="check-row">
+          <input type="checkbox" name="terms">
+          <span>利用規約とプライバシーポリシーに同意する</span>
+        </label>
+
+        <p class="form-message" id="signup-message" role="status" aria-live="polite"></p>
+        <button type="submit">アカウントを作成</button>
+      </form>
+
+      <p class="auth-note">すでにアカウントをお持ちの方は <a href="#" id="login-link">ログイン</a></p>
+    </section>
+
+    <section class="auth-pane" data-view="reset" aria-labelledby="reset-title" hidden>
+      <div class="mobile-brand">
+        <span class="brand-mark">A</span>
+        <span>Aster Hub</span>
+      </div>
+
+      <div class="auth-heading">
+        <p class="eyebrow">Account support</p>
+        <h2 id="reset-title">パスワード再設定</h2>
+        <p>登録済みのメールアドレスへ再設定リンクを送信します。</p>
+      </div>
+
+      <form id="reset-form" class="auth-form" action="#" novalidate>
+        <label for="reset-email">メールアドレス</label>
+        <input id="reset-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+
+        <p class="form-message" id="reset-message" role="status" aria-live="polite"></p>
+        <button type="submit">リンクを送信</button>
+      </form>
+
+      <p class="auth-note"><a href="#" id="back-link">ログイン画面へ戻る</a></p>
+    </section>
+
+    <section class="dashboard" data-view="dashboard" hidden>
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Aster Hub</p>
+          <h2>決算処理システム</h2>
+          <p id="current-user" class="current-user"></p>
+        </div>
+        <button class="secondary-button" type="button" id="logout-button">ログアウト</button>
+      </header>
+
+      <div class="system-alert is-resolved">
+        <strong>不具合修正済み</strong>
+        <span>税額丸め、売上集計、承認ロックの不具合を修正しました。</span>
+      </div>
+
+      <div class="dashboard-grid">
+        <article>
+          <span>処理月</span>
+          <strong id="closing-period">2026/03</strong>
+        </article>
+        <article>
+          <span>未解決不具合</span>
+          <strong id="defect-count">0</strong>
+        </article>
+        <article>
+          <span>照合差額</span>
+          <strong id="variance-total">0</strong>
+        </article>
+      </div>
+
+      <section class="closing-panel" aria-labelledby="closing-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Month-end close</p>
+            <h3 id="closing-title">決算実行</h3>
+          </div>
+          <span class="tag">修正済み</span>
+        </div>
+
+        <form id="closing-form" class="closing-form" action="#" novalidate>
+          <label for="closing-month">
+            対象月
+            <input id="closing-month" name="closingMonth" type="month" value="2026-03" required>
+          </label>
+
+          <label for="sales-input">
+            売上高
+            <input id="sales-input" name="sales" type="number" min="0" step="1" value="12800000" required>
+          </label>
+
+          <label for="expense-input">
+            費用
+            <input id="expense-input" name="expenses" type="number" min="0" step="1" value="7340000" required>
+          </label>
+
+          <label for="tax-rate-input">
+            税率
+            <input id="tax-rate-input" name="taxRate" type="number" min="0" max="1" step="0.01" value="0.10" required>
+          </label>
+
+          <button type="submit">決算処理を実行</button>
+        </form>
+
+        <p class="form-message" id="closing-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="finance-layout">
+        <section class="statement-card" aria-labelledby="statement-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Statement</p>
+              <h3 id="statement-title">決算サマリー</h3>
+            </div>
+          </div>
+          <dl class="statement-list">
+            <div>
+              <dt>売上高</dt>
+              <dd id="summary-sales">0</dd>
+            </div>
+            <div>
+              <dt>費用</dt>
+              <dd id="summary-expenses">0</dd>
+            </div>
+            <div>
+              <dt>税引前利益</dt>
+              <dd id="summary-profit">0</dd>
+            </div>
+            <div>
+              <dt>法人税等</dt>
+              <dd id="summary-tax">0</dd>
+            </div>
+            <div>
+              <dt>最終利益</dt>
+              <dd id="summary-net">0</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="statement-card" aria-labelledby="defect-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Known defects</p>
+              <h3 id="defect-title">不具合一覧</h3>
+            </div>
+          </div>
+          <div class="defect-list" id="defect-list"></div>
+        </section>
+      </div>
+
+      <section class="statement-card" aria-labelledby="journal-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Journal</p>
+            <h3 id="journal-title">仕訳プレビュー</h3>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>勘定科目</th>
+                <th>借方</th>
+                <th>貸方</th>
+                <th>状態</th>
+              </tr>
+            </thead>
+            <tbody id="journal-table"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js?v=20260609-closing-fix"></script>
+</body>
+</html>
