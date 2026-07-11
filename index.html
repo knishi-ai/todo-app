@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stockly｜在庫管理</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f4f7fb;--line:#dfe6ef;--muted:#64748b;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1f2937;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}button,input{font:inherit}button{cursor:pointer}
+header{height:68px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,5vw)}.brand{font-size:21px;font-weight:800}.brand b{color:#60a5fa}header small{color:#cbd5e1}
+main{width:min(1160px,calc(100% - 32px));margin:34px auto 60px}h1{margin:0 0 6px;font-size:28px}.lead{margin:0 0 24px;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px #0f172a0a}.card{padding:20px}.label{color:var(--muted);font-size:13px;font-weight:700}.num{font-size:29px;font-weight:800;margin-top:7px}.num small{font-size:14px;color:var(--muted)}.danger{color:var(--red)}
+.panel{overflow:hidden}.toolbar{padding:18px 20px;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:none}.search{width:min(360px,100%)}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #dbeafe}
+.actions,.row-actions,.modal-actions{display:flex;gap:9px}.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700}.primary{background:var(--blue);color:white}.secondary{background:#eef2f7;color:#1f2937}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{text-align:left;padding:14px 20px}th{background:#f8fafc;color:var(--muted);font-size:12px}td{border-top:1px solid var(--line);font-size:14px}.low-row{background:#fff7ed}.product,.qty{font-weight:800}.qty{font-size:16px}.badge{display:inline-block;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700}.ok{background:#dcfce7;color:#047857}.low{background:#fee2e2;color:#b91c1c}.small{background:white;border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:var(--muted)}.empty{text-align:center;padding:55px;color:var(--muted)}
+dialog{width:min(520px,calc(100% - 28px));padding:0;border:0;border-radius:16px;box-shadow:0 24px 80px #0f172a40}dialog::backdrop{background:#0f172a8c}.modal-head{padding:21px 24px 15px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:20px}form{padding:22px 24px}.field{margin-bottom:17px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field input{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.modal-actions{justify-content:flex-end;margin-top:22px}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--navy);color:white;padding:13px 18px;border-radius:10px;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}
+@media(max-width:700px){.cards{grid-template-columns:1fr}.toolbar{flex-direction:column}.actions .btn{flex:1}header small{display:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>Stock</b>ly</div><small>社内在庫管理システム</small></header>
+<main>
+<h1>在庫一覧</h1><p class="lead">商品の在庫状況と入出庫日を管理できます</p>
+<section class="cards">
+<div class="card"><div class="label">登録商品</div><div class="num"><span id="productCount">0</span> <small>商品</small></div></div>
+<div class="card"><div class="label">合計在庫数</div><div class="num"><span id="stockCount">0</span> <small>点</small></div></div>
+<div class="card"><div class="label">要補充</div><div class="num danger"><span id="alertCount">0</span> <small>商品</small></div></div>
+</section>
+<section class="panel">
+<div class="toolbar"><input class="search" id="search" type="search" placeholder="商品名で検索">
+<div class="actions"><button class="btn secondary" id="csv">CSVを書き出す</button><button class="btn primary" id="add">＋ 商品を登録</button></div></div>
+<div class="table-wrap" id="list"></div>
+</section>
+</main>
+<dialog id="dialog"><div class="modal-head"><h2 id="formTitle">商品を登録</h2></div>
+<form id="form"><input type="hidden" id="id">
+<div class="field"><label for="name">商品名</label><input id="name" maxlength="80" required placeholder="例：ワイヤレスマウス"></div>
+<div class="two"><div class="field"><label for="quantity">数量</label><input id="quantity" type="number" min="0" step="1" required></div>
+<div class="field"><label for="threshold">警告する在庫数</label><input id="threshold" type="number" min="0" step="1" required></div></div>
+<div class="field"><label for="date">入出庫日</label><input id="date" type="date" required></div>
+<div class="modal-actions"><button class="btn secondary" type="button" id="cancel">キャンセル</button><button class="btn primary">保存する</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const KEY="stockly_inventory_v1";
+const sample=[{id:crypto.randomUUID(),name:"ワイヤレスマウス",quantity:18,threshold:5,date:"2026-07-10"},{id:crypto.randomUUID(),name:"USB-Cケーブル",quantity:4,threshold:8,date:"2026-07-09"},{id:crypto.randomUUID(),name:"ノートPCスタンド",quantity:12,threshold:3,date:"2026-07-08"}];
+let items=load();
+const el=id=>document.getElementById(id),dialog=el("dialog"),form=el("form");
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||sample}catch{return sample}}
+function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function toast(message){el("toast").textContent=message;el("toast").classList.add("show");setTimeout(()=>el("toast").classList.remove("show"),2000)}
+function render(){
+ const q=el("search").value.trim().toLowerCase(),shown=items.filter(x=>x.name.toLowerCase().includes(q));
+ el("productCount").textContent=items.length.toLocaleString("ja-JP");
+ el("stockCount").textContent=items.reduce((n,x)=>n+x.quantity,0).toLocaleString("ja-JP");
+ el("alertCount").textContent=items.filter(x=>x.quantity<x.threshold).length.toLocaleString("ja-JP");
+ if(!shown.length){el("list").innerHTML='<div class="empty">該当する商品がありません</div>';return}
+ el("list").innerHTML='<table><thead><tr><th>商品名</th><th>数量</th><th>警告基準</th><th>入出庫日</th><th>状態</th><th>操作</th></tr></thead><tbody>'+
+ shown.map(x=>{const low=x.quantity<x.threshold;return '<tr class="'+(low?"low-row":"")+'"><td class="product">'+esc(x.name)+'</td><td class="qty">'+x.quantity.toLocaleString("ja-JP")+'</td><td>'+x.threshold.toLocaleString("ja-JP")+'</td><td>'+x.date.replaceAll("-","/")+'</td><td><span class="badge '+(low?"low":"ok")+'">'+(low?"要補充":"在庫あり")+'</span></td><td><div class="row-actions"><button class="small" data-do="edit" data-id="'+x.id+'">編集</button><button class="small" data-do="delete" data-id="'+x.id+'">削除</button></div></td></tr>'}).join("")+
+ '</tbody></table>'
+}
+function openForm(x){
+ form.reset();el("formTitle").textContent=x?"商品を編集":"商品を登録";el("id").value=x?.id||"";el("name").value=x?.name||"";el("quantity").value=x?.quantity??0;el("threshold").value=x?.threshold??5;el("date").value=x?.date||new Date().toISOString().slice(0,10);dialog.showModal()
+}
+form.addEventListener("submit",e=>{
+ e.preventDefault();const id=el("id").value,x={id:id||crypto.randomUUID(),name:el("name").value.trim(),quantity:Number(el("quantity").value),threshold:Number(el("threshold").value),date:el("date").value};const i=items.findIndex(y=>y.id===id);if(i<0)items.unshift(x);else items[i]=x;save();render();dialog.close();toast(i<0?"商品を登録しました":"商品を更新しました")
+});
+el("list").addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(!b)return;const x=items.find(y=>y.id===b.dataset.id);if(b.dataset.do==="edit")openForm(x);if(b.dataset.do==="delete"&&confirm("「"+x.name+"」を削除しますか？")){items=items.filter(y=>y.id!==x.id);save();render();toast("商品を削除しました")}});
+el("csv").addEventListener("click",()=>{
+ if(!items.length)return toast("書き出すデータがありません");const quote=v=>'"'+String(v).replaceAll('"','""')+'"',rows=[["商品名","数量","警告基準","入出庫日","状態"],...items.map(x=>[x.name,x.quantity,x.threshold,x.date,x.quantity<x.threshold?"要補充":"在庫あり"])],blob=new Blob(["\uFEFF"+rows.map(r=>r.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="inventory_"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);toast("CSVを書き出しました")
+});
+el("add").onclick=()=>openForm();el("cancel").onclick=()=>dialog.close();el("search").oninput=render;render();
+</script>
+</body></html>
